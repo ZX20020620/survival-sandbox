@@ -4501,7 +4501,12 @@ function musicStop(){
 function musicStart(){
   try{ if(typeof S!=='undefined' && S && S.music===false) return false; }catch(e){}
   if(bgmPlaying()||MUS.on) return true;
-  if(bgmTryPlay()) return true;
+  if(bgmTryPlay()){
+    /* play() 是异步的：600ms 后真的没响，就退回程序生成的音乐，
+       否则 BGM 解码失败时会出现"音效有、音乐没有" */
+    setTimeout(function(){ try{ if(!bgmPlaying()) procMusicStart(); }catch(e){} }, 600);
+    return true;
+  }
   return procMusicStart();
 }
 /* 没有 bgm 文件时退回程序生成的那套和弦（轻量版、file:// 打开时走这条） */
@@ -5140,7 +5145,7 @@ function saveInfo(){
   try{ const raw=localStorage.getItem(SAVE_KEY); if(!raw) return null; const d=JSON.parse(raw); return d&&d.s?d.s.day:null; }catch(e){ return null; }
 }
 function footerBar(){
-  return '<div class="foot">' + '<span class="dim small buildstamp" style="opacity:.45;font-size:10px">build 12-13 17:14</span>'
+  return '<div class="foot">' + '<span class="dim small buildstamp" style="opacity:.45;font-size:10px">build 12-13 17:40</span>'
     +'<button data-act="achopen">成就 '+achGot()+'/'+ACH.length+'</button>'
     +'<button data-act="save">存档'+(saveInfo()?'（第'+saveInfo()+'天）':'')+'</button>'
     +'<button data-act="load">读档</button>'
